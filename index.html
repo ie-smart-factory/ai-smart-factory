@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Smart Factory — Otomotiv Yan Sanayi Kriz Yönetimi ve Karar Destek Simülasyonu</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-main: #0B1120;
+      --bg-card: #131C31;
+      --bg-card-hover: #19253F;
+      --bg-elevated: #1E293B;
+      --border-color: #2A3A59;
+      --accent-cyan: #06B6D4;
+      --accent-cyan-glow: rgba(6, 182, 212, 0.25);
+      --accent-orange: #F97316;
+      --accent-orange-glow: rgba(249, 115, 22, 0.2);
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --success: #10B981;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-cyan), #0284C7);
+      color: #0B1120;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .turn-badge {
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      min-width: 120px;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+
+    .timer-box.urgent {
+      border-color: var(--danger);
+      color: var(--danger);
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .btn-restart-top {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .btn-restart-top:hover {
+      border-color: var(--text-main);
+      color: var(--text-main);
+    }
+
+    /* Intro Screen */
+    #intro-screen {
+      max-width: 820px;
+      margin: 40px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    #intro-screen h2 {
+      font-size: 2rem;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #fff, var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #intro-screen p.subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 28px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      text-align: left;
+      margin-bottom: 32px;
+    }
+
+    .rule-item {
+      background: var(--bg-elevated);
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .rule-item h4 {
+      color: var(--accent-cyan);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .rule-item p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), #0284C7);
+      color: #0B1120;
+      border: none;
+      padding: 14px 36px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 25px var(--accent-cyan-glow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(6, 182, 212, 0.45);
+    }
+
+    /* KPI Bar */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .kpi-card.danger-state {
+      border-color: var(--danger);
+      box-shadow: inset 0 0 15px rgba(239, 68, 68, 0.15);
+    }
+
+    .kpi-card.warning-state {
+      border-color: var(--warning);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .kpi-delta {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .delta-pos {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+
+    .delta-neg {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    .kpi-bar-bg {
+      height: 5px;
+      background: var(--bg-elevated);
+      border-radius: 3px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .kpi-bar-fill {
+      height: 100%;
+      background: var(--accent-cyan);
+      transition: width 0.4s ease, background-color 0.3s;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    /* Crisis Card */
+    .crisis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .crisis-tag {
+      background: rgba(249, 115, 22, 0.15);
+      color: var(--accent-orange);
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .crisis-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 8px;
+      color: #fff;
+    }
+
+    .btn-ai {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-ai:hover {
+      background: var(--accent-cyan);
+      color: #0B1120;
+    }
+
+    .crisis-desc-box {
+      background: var(--bg-elevated);
+      border-left: 4px solid var(--accent-orange);
+      padding: 14px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 16px;
+      font-size: 0.93rem;
+    }
+
+    .crisis-desc-box p + p {
+      margin-top: 8px;
+      color: #CBD5E1;
+    }
+
+    /* AI Box */
+    .ai-box {
+      display: none;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(15, 23, 42, 0.9));
+      border: 1px solid var(--accent-cyan);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+
+    .ai-box.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .ai-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      font-size: 0.85rem;
+    }
+
+    .ai-badge-rule {
+      font-size: 0.72rem;
+      background: rgba(6, 182, 212, 0.2);
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #CFFAFE;
+    }
+
+    .ai-variant-highlight {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(6, 182, 212, 0.35);
+      color: #FDE047;
+      font-weight: 500;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 15px 18px;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+      transform: translateX(4px);
+    }
+
+    .option-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.15);
+    }
+
+    .option-letter {
+      background: var(--bg-main);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-weight: 800;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .option-content h4 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .option-content p {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    /* Board Monitor */
+    .board-monitor {
+      margin-top: 20px;
+      background: #0F172A;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .board-header h3 {
+      font-size: 0.95rem;
+      color: var(--accent-orange);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .board-text {
+      font-size: 0.92rem;
+      color: #E2E8F0;
+      min-height: 48px;
+    }
+
+    .turn-financial-summary {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border-radius: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-next {
+      margin-top: 14px;
+      width: 100%;
+      background: var(--accent-cyan);
+      color: #0B1120;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-next.visible {
+      display: block;
+    }
+
+    /* Right Panel Charts */
+    .charts-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .chart-container-box {
+      position: relative;
+      height: 230px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* End Screen / Scorecard */
+    #end-screen {
+      display: none;
+      max-width: 1100px;
+      margin: 20px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    .end-banner {
+      text-align: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 28px;
+    }
+
+    .end-banner.bankrupt h2 {
+      color: var(--danger);
+    }
+
+    .end-banner.success h2 {
+      color: var(--accent-cyan);
+    }
+
+    .end-banner h2 {
+      font-size: 1.9rem;
+      margin-bottom: 8px;
+    }
+
+    .profile-pill {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-top: 10px;
+    }
+
+    .end-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .end-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .radar-box {
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      padding: 16px;
+      height: 340px;
+      position: relative;
+    }
+
+    .score-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .score-row {
+      background: var(--bg-elevated);
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .analysis-card {
+      background: #0F172A;
+      border-left: 4px solid var(--accent-cyan);
+      padding: 16px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: #CBD5E1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="brand">
+        <span class="brand-badge">ENDÜSTRİ 4.0 DSS</span>
+        <div>
+          <h1>AI Smart Factory</h1>
+          <p>Otomotiv Yan Sanayi Kriz Yönetimi ve Karar Destek Simülasyonu</p>
+        </div>
+      </div>
+      <div class="header-controls hidden" id="game-header-controls">
+        <div class="turn-badge" id="turn-indicator">Tur: 1 / 10</div>
+        <div class="timer-box" id="timer-box">⏱️ <span id="timer-val">30</span> sn</div>
+        <button class="btn-restart-top" onclick="resetGame()">↻ Yeniden Başlat</button>
+      </div>
+    </header>
+
+    <!-- INTRO SCREEN -->
+    <section id="intro-screen">
+      <h2>Otomotiv Yan Sanayi Fabrika Yönetimine Hoş Geldiniz</h2>
+      <p class="subtitle">
+        Şanzıman gövdesi ve fren bağlantı parçaları üreten bir yan sanayi fabrikasının yöneticisisiniz.
+        Önünüzde 10 kritik üretim krizi var. Her kararınız bütçeyi, hat verimliliğini ve müşteri güvenini doğrudan etkiler.
+      </p>
+
+      <div class="rules-grid">
+        <div class="rule-item">
+          <h4>📊 5 Temel KPI</h4>
+          <p>Bütçe (500.000 TL), Simüle Edilmiş OEE (%80), Stok (500 birim), Sipariş Karşılama (%90) ve Risk (%20).</p>
+        </div>
+        <div class="rule-item">
+          <h4>⏱️ 30 Saniye Karar Süresi</h4>
+          <p>Her krizde A, B veya C seçeneklerinden birini seçmek için 30 saniyeniz var. Süre dolarsa en pasif şık uygulanır.</p>
+        </div>
+        <div class="rule-item">
+          <h4>🤖 Kural Tabanlı Karar Desteği</h4>
+          <p>Karar vermeden önce fabrikanın o anki KPI durumuna göre koşullu analitik öneri alabilirsiniz.</p>
+        </div>
+        <div class="rule-item">
+          <h4>⚠️ İflas ve Yönetici Karnesi</h4>
+          <p>Bütçe 0 TL altına düşerse veya Risk %95'i geçerse fabrika iflas eder. 10 tur sonunda Yönetici Karneniz oluşur.</p>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startGame()">Simülasyonu Başlat</button>
+    </section>
+
+    <!-- MAIN GAME SCREEN -->
+    <main id="game-screen" class="hidden">
+      <!-- 5 KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card" id="card-budget">
+          <div class="kpi-label">Fabrika Bütçesi</div>
+          <div class="kpi-value-row">
+            <div class="kpi-value" id="val-budget">500.000 TL</div>
+            <span class="kpi-delta" id="delta-budget"></span>
+          </div>
+          <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="bar-budget" style="width: 80%"></div></div>
+        </div>
+
+        <div class="kpi-card" id="card-oee">
+          <div class="kpi-label">Simüle Edilmiş OEE Tahmini</div>
+          <div class="kpi-value-row">
+            <div class="kpi-value" id="val-oee">%80</div>
+            <span class="kpi-delta" id="delta-oee"></span>
+          </div>
+          <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="bar-oee" style="width: 80%"></div></div>
+        </div>
+
+        <div class="kpi-card" id="card-stock">
+          <div class="kpi-label">Stok Seviyesi</div>
+          <div class="kpi-value-row">
+            <div class="kpi-value" id="val-stock">500 birim</div>
+            <span class="kpi-delta" id="delta-stock"></span>
+          </div>
+          <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="bar-stock" style="width: 33%"></div></div>
+        </div>
+
+        <div class="kpi-card" id="card-sr">
+          <div class="kpi-label">Sipariş Karşılama (SR)</div>
+          <div class="kpi-value-row">
+            <div class="kpi-value" id="val-sr">%90</div>
+            <span class="kpi-delta" id="delta-sr"></span>
+          </div>
+          <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="bar-sr" style="width: 90%"></div></div>
+        </div>
+
+        <div class="kpi-card" id="card-risk">
+          <div class="kpi-label">Operasyonel Risk</div>
+          <div class="kpi-value-row">
+            <div class="kpi-value" id="val-risk">%20</div>
+            <span class="kpi-delta" id="delta-risk"></span>
+          </div>
+          <div class="kpi-bar-bg"><div class="kpi-bar-fill" id="bar-risk" style="width: 20%; background: var(--accent-orange)"></div></div>
+        </div>
+      </div>
+
+      <!-- WORKSPACE -->
+      <div class="workspace">
+        <!-- LEFT: CRISIS + OPTIONS + BOARD MONITOR -->
+        <div class="panel">
+          <div class="crisis-header">
+            <div>
+              <span class="crisis-tag" id="crisis-badge">KRİZ 1 / 10</span>
+              <h2 class="crisis-title" id="crisis-title">Yükleniyor...</h2>
+            </div>
+            <button class="btn-ai" id="btn-ai-toggle" onclick="toggleAiAdvice()">
+              💡 AI Karar Destek Önerisi Al
+            </button>
+          </div>
+
+          <div class="crisis-desc-box">
+            <p id="crisis-desc"></p>
+            <p id="crisis-event"></p>
+          </div>
+
+          <!-- AI ASSISTANT BOX -->
+          <div class="ai-box" id="ai-box">
+            <div class="ai-box-header">
+              <span>🤖 Karar Destek Asistanı Analizi</span>
+              <span class="ai-badge-rule">Kural Tabanlı KPI Modeli</span>
+            </div>
+            <div id="ai-main-text"></div>
+            <div class="ai-variant-highlight" id="ai-variant-text"></div>
+          </div>
+
+          <!-- OPTIONS A / B / C -->
+          <div class="options-list" id="options-container"></div>
+
+          <!-- BOARD MONITOR -->
+          <div class="board-monitor">
+            <div class="board-header">
+              <h3>📋 Yönetim Kurulu Monitörü</h3>
+              <span class="panel-subtitle" id="decision-tag-display">Karar bekleniyor...</span>
+            </div>
+            <div class="board-text" id="board-feedback">
+              Krizi inceleyin ve yukarıdaki seçeneklerden birini belirleyin. İsterseniz karar öncesi AI Karar Destek Önerisi alabilirsiniz.
+            </div>
+            <div class="turn-financial-summary hidden" id="turn-summary-box"></div>
+            <button class="btn-next" id="btn-next-turn" onclick="nextTurn()">Sonraki Tura Geç →</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE CHARTS -->
+        <div class="charts-col">
+          <div class="panel">
+            <div class="panel-title">
+              <span>📈 Fabrika Bütçe Trendi (TL)</span>
+              <span class="panel-subtitle">Tur sonu net gelir/ceza dahil</span>
+            </div>
+            <div class="chart-container-box">
+              <canvas id="budgetChart"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>⚙️ Operasyonel Performans (OEE, SR, Risk %)</span>
+              <span class="panel-subtitle">Canlı KPI değişimi</span>
+            </div>
+            <div class="chart-container-box">
+              <canvas id="kpiChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- END SCREEN -->
+    <section id="end-screen">
+      <div class="end-banner" id="end-banner">
+        <h2 id="end-title">Simülasyon Tamamlandı</h2>
+        <p id="end-subtitle" style="color: var(--text-muted);"></p>
+        <div class="profile-pill" id="manager-profile-badge">Yönetici Profili: Hesaplanıyor...</div>
+      </div>
+
+      <div class="end-grid">
+        <div class="radar-box">
+          <canvas id="radarChart"></canvas>
+        </div>
+
+        <div class="score-breakdown">
+          <h3 style="margin-bottom: 4px;">📊 Yönetici Performans Karnesi</h3>
+          <div class="score-row">
+            <span>Genel Performans Skoru</span>
+            <strong style="font-size: 1.25rem; color: var(--accent-cyan);" id="final-overall-score">0 / 100</strong>
+          </div>
+          <div class="score-row">
+            <span>Final Bütçe / Finansal Sağlık</span>
+            <strong id="final-budget-info">-</strong>
+          </div>
+          <div class="score-row">
+            <span>Simüle Edilmiş OEE / Hat Verimliliği</span>
+            <strong id="final-oee-info">-</strong>
+          </div>
+          <div class="score-row">
+            <span>Stok Yönetimi & Sipariş Karşılama</span>
+            <strong id="final-stock-sr-info">-</strong>
+          </div>
+          <div class="score-row">
+            <span>Operasyonel Risk & Risk Yönetimi</span>
+            <strong id="final-risk-info">-</strong>
+          </div>
+          <div class="score-row">
+            <span>Karar Dağılımı (Maliyet / Kalite / Risk / Dengeli)</span>
+            <strong id="final-tags-info">-</strong>
+          </div>
+
+          <div class="analysis-card" id="final-analysis-text"></div>
+
+          <button class="btn-primary" style="margin-top: 12px; width: 100%;" onclick="resetGame()">
+            ↻ Simülasyonu Yeniden Başlat
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. VERİ MODELİ (AZRA'NIN METİNLERİ + PARASTOO'NUN SAYILARI)
+    // =========================================================
+    const CRISES = [
+      {
+        id: 1,
+        title: "CNC Tezgâhı Arızası",
+        desc: "Fabrikanın en kritik CNC işleme tezgâhı vardiya ortasında beklenmedik şekilde durdu. Bu tezgâh, bir OEM müşterisine gidecek şanzıman gövdesi parçalarının ana işleme hattı.",
+        event: "Sabah vardiyasında operatör, iş mili bölgesinde olağandışı bir titreşim ve ısınma fark etti, tezgâh hata koduyla kendini kapattı. Bakım ekibi iş mili rulmanında ciddi aşınma şüphesi bildirdi. Hat durdu, tezgâhın önündeki yarı mamul stoğu birikmeye başladı.",
+        aiMain: "Tezgâh arızası hem üretim sürekliliğini hem sipariş teslimini aynı anda tehdit ediyor. Seçim yaparken önce bütçenizin acil müdahale maliyetini karşılayıp karşılayamayacağına, sonra da arızanın tekrar etme riskine bakın. Kısa vadeli hız ile uzun vadeli güvenilirlik burada doğrudan karşı karşıya.",
+        aiVariants: [
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Acil dış servis maliyetli olacağı için nakit sıkışıklığı yaratabilir. Geçici çözüm bugünü kurtarır ama tekrar arıza riskini taşır; bunu bir sonraki bakım planıyla desteklemeniz gerekir." },
+          { check: s => s.stock >= 600, text: "Stok yüksek (≥600 birim): Eldeki bitmiş ürün stoğu bir süre sevkiyatı kurtarabilir. Bu yüzden tam revizyon gibi daha kalıcı çözüm için zaman kazanmış olabilirsiniz." },
+          { check: s => s.risk >= 40, text: "Risk yüksek (≥%40): Operasyonel risk zaten yüksekken geçici çözüm, arıza zincirini büyütebilir. Daha güvenilir bir müdahale düşünülmeli." },
+          { check: s => s.sr < 80, text: "Sipariş karşılama düşük (<%80): Müşteri güveni zaten zayıf. Üretimi en hızlı geri getiren seçenek teslimat itibarı açısından avantajlı olabilir." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Acil dış servis (hızlı ama pahalı)",
+            desc: "Üreticinin yetkili servisini acil çağır, fazla mesai ücretiyle tezgâhı en kısa sürede çalışır hale getir.",
+            effects: { budget: -90000, oee: 1, stock: -30, sr: -1, risk: -3 },
+            tag: "Dengeli",
+            feedback: "Yetkili servisi hızlıca devreye almanız hattı kısa sürede ayağa kaldırdı ve müşteri sevkiyatı büyük oranda korundu. Ancak acil servis ve mesai maliyeti bütçeyi belirgin biçimde zorladı. Tezgâh artık güvenilir, fakat benzer krizlerde bu hızı sürdürmek için nakit rezervine ihtiyacınız olacak."
+          },
+          {
+            key: "B",
+            title: "Tam revizyon (yavaş ama kalıcı)",
+            desc: "Tezgâhı planlı şekilde durdurup iş mili ve rulmanları tamamen yenile, uzun vadeli güvenilirliği hedefle. Bu süre boyunca üretim aksar.",
+            effects: { budget: -60000, oee: 4, stock: -60, sr: -6, risk: -8 },
+            tag: "Kalite",
+            feedback: "Tam revizyon kararı tezgâhın uzun vadeli güvenilirliğini ve hat verimliliğini güçlendirdi, tekrar arıza riski azaldı. Buna karşılık revizyon süresince üretim yavaşladı ve sipariş teslimlerinde baskı oluştu. Kalıcı çözümün bedelini kısa vadede ödediniz."
+          },
+          {
+            key: "C",
+            title: "Geçici çözüm (ucuz ama riskli)",
+            desc: "Şirket içi bakım ekibiyle hızlı bir yama yapıp tezgâhı hemen çalıştır, kalıcı onarımı sonraya ertele.",
+            effects: { budget: -15000, oee: -3, stock: -15, sr: 0, risk: 10 },
+            tag: "Maliyet",
+            feedback: "Geçici müdahale hattı hemen çalıştırdı ve maliyeti düşük tuttunuz. Ancak kök neden giderilmediği için tezgâh yeniden arıza verebilir ve operasyonel risk arttı. Bu kararın faturası ileride, muhtemelen daha kötü bir zamanda gelebilir."
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Hammadde Stokunun Tükenmesi",
+        desc: "Fabrikanın ana girdisi olan çelik sac ve alüminyum hammaddesi beklenenden hızlı tükendi. Güvenlik stoğu seviyesi yeniden sipariş noktasının altına indi.",
+        event: "Planlama ekibi, son haftalardaki yüksek üretim temposunun hammadde tüketimini öngörülenin üzerine çıkardığını fark etti. Depo sorumlusu, mevcut stokla yalnızca birkaç günlük üretimin karşılanabileceğini bildirdi. Normal tedarikçinin teslim süresi uzun.",
+        aiMain: "Hammadde krizi hem maliyeti hem sipariş karşılamayı etkiler. Karar verirken eldeki nakdi, mevcut stok seviyesini ve bekleyen siparişlerin önemini birlikte değerlendirin. Hızlı çözüm bugünü kurtarırken birim maliyeti kalıcı olarak yükseltebilir.",
+        aiVariants: [
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Spot alım nakdi hızla eritebilir. Üretimi kısmak veya planlı sipariş daha sürdürülebilir olabilir." },
+          { check: s => s.stock < 200, text: "Stok çok düşük (<200 birim): Bekleme süresini kaldıracak bir tampon yok. Üretim durma riski yüksek, hızlı tedarik öne çıkıyor." },
+          { check: s => s.sr < 80, text: "Sipariş karşılama düşük (<%80): Müşteri teslimatları zaten geride. Üretimi kısmak bu göstergeyi daha da zayıflatabilir." },
+          { check: s => s.risk >= 40, text: "Risk yüksek (≥%40): Kalitesiz veya belgesiz hammadde riski taşıyan spot alımlarda dikkatli olun, kalite sorunu riski büyütebilir." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Spot piyasadan acil alım (hızlı ama pahalı)",
+            desc: "Spot piyasadan yüksek fiyatla hammadde alıp üretimi kesintisiz sürdür.",
+            effects: { budget: -80000, oee: 0, stock: 200, sr: 0, risk: 4 },
+            tag: "Risk",
+            feedback: "Spot alım üretimin durmasını önledi ve siparişler akmaya devam etti. Ancak yüksek hammadde maliyeti bütçeyi ve birim kârlılığı ciddi biçimde baskıladı. Ayrıca spot kaynakların kalite tutarlılığı her zaman garanti değil."
+          },
+          {
+            key: "B",
+            title: "Güvenilir tedarikçiyle planlı sipariş (dengeli)",
+            desc: "Anlaşmalı tedarikçiye öncelikli sipariş ver, kısa süre üretimi azaltarak kaliteli ve sözleşmeli fiyatlı hammaddeyi bekle.",
+            effects: { budget: -45000, oee: -1, stock: 250, sr: -4, risk: -2 },
+            tag: "Dengeli",
+            feedback: "Güvenilir tedarikçiyle çalışmak maliyet ve kalite öngörülebilirliğini korudu. Bekleme süresince üretimin yavaşlaması teslimatlarda geçici bir baskı yarattı, fakat stok yönetiminiz daha sağlam bir zemine oturdu."
+          },
+          {
+            key: "C",
+            title: "Üretimi küçültüp mevcut stoğu uzatma (düşük maliyet, düşük çıktı)",
+            desc: "Siparişleri önceliklendirip üretimi kısarak eldeki stoğu mümkün olduğunca uzat, yeni alımı ertele.",
+            effects: { budget: -5000, oee: -2, stock: -100, sr: -8, risk: 3 },
+            tag: "Maliyet",
+            feedback: "Üretimi kısmak nakdi korudu ama sipariş karşılama oranınız ve müşteri güveni zarar gördü. Stok sorununu çözmek yerine erteledik; yeni alım gecikirse sorun daha da büyebilir."
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "Acil OEM Müşteri Siparişi",
+        desc: "Büyük bir otomotiv OEM müşterisi, kendi hattındaki aksama nedeniyle olağan planın çok üzerinde, kısa teslim süreli acil bir sipariş verdi.",
+        event: "Müşteri satın alma müdürü telefonla, siparişin karşılanması halinde uzun vadeli iş birliğini güçlendireceklerini, karşılanamaması halinde ise alternatif tedarikçi aramak zorunda kalacaklarını bildirdi. Mevcut üretim planı zaten dolu, kapasite sınırda.",
+        aiMain: "Acil sipariş gelir fırsatı olduğu kadar kapasite ve kalite riski de taşır. Kararınızı mevcut hat verimliliğine, iş gücü esnekliğine ve mevcut müşterilere verdiğiniz sözlere göre verin. Müşteri ilişkisinin değeri ile operasyonel sürdürülebilirliği dengeleyin.",
+        aiVariants: [
+          { check: s => s.oee < 75, text: "OEE düşük (<%75): Hat zaten verimsizken tam seferberlik hataları ve arızaları artırabilir. Kısmi kabul daha güvenli." },
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Gelir fırsatı nakit için cazip, ama fazla mesai maliyeti dikkatle hesaplanmalı." },
+          { check: s => s.risk >= 40, text: "Risk yüksek (≥%40): Hattı sınırın ötesine zorlamak operasyonel riski artırır, temkinli seçenekler öne çıkıyor." },
+          { check: s => s.stock >= 400, text: "Stok yeterli (≥400 birim): Eldeki malzeme sipariş için avantaj sağlar, kabul etmek daha kolay." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Her şeyi seferber et (agresif büyüme)",
+            desc: "Fazla mesai, vardiya eklemesi ve diğer siparişlerden kaydırma yaparak siparişin tamamını zamanında teslim etmeye çalış.",
+            effects: { budget: 45000, oee: -3, stock: -150, sr: 1, risk: 9 },
+            tag: "Risk",
+            feedback: "Siparişi zamanında karşılayarak müşteri güvenini ve gelirini artırdınız. Ancak hat sınırında çalıştı, fazla mesai maliyeti yükseldi ve diğer siparişlerde gecikme ile kalite riski oluştu. Bu tempoyu sürdürmek zor."
+          },
+          {
+            key: "B",
+            title: "Kısmi kabul ve aşamalı teslimat (dengeli)",
+            desc: "Müşteriyle görüşüp siparişin bir bölümünü hemen, kalanını aşamalı teslim edecek şekilde anlaş.",
+            effects: { budget: 25000, oee: -1, stock: -80, sr: 2, risk: 3 },
+            tag: "Dengeli",
+            feedback: "Kısmi kabul müşteriyle ilişkiyi korurken kapasiteyi aşırı zorlamadı. Gelir fırsatının bir kısmından vazgeçtiniz ama operasyonel dengeniz korundu. Sağlıklı ve sürdürülebilir bir karar."
+          },
+          {
+            key: "C",
+            title: "Siparişi nazikçe reddet (kapasiteyi koru)",
+            desc: "Mevcut taahhütleri ve kaliteyi korumak için acil siparişi kabul etme.",
+            effects: { budget: 0, oee: 1, stock: 0, sr: -3, risk: -2 },
+            tag: "Kalite",
+            feedback: "Mevcut taahhütlerinizi ve kaliteyi korudunuz, ancak önemli bir müşteri fırsatını kaçırdınız. Müşterinin alternatif tedarikçiye yönelme ihtimali gelecek iş hacmini etkileyebilir."
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "Kalite Kontrol Hatası",
+        desc: "Kalite kontrol laboratuvarı, son üretim partisinde ölçü toleransı dışında kalan parçalar tespit etti. Bazı parçalar zaten sevkiyat için paketlenmiş durumda.",
+        event: "Rutin ölçüm sırasında bir parti fren sistemi bağlantı parçasında çap sapması bulundu. Kalite mühendisi, hatanın takım aşınmasından kaynaklandığını düşünüyor ancak kök neden henüz kesin değil. Parti sevk edilirse müşteri hattında sorun çıkabilir, edilmezse teslimat gecikecek.",
+        aiMain: "Kalite hataları fark edilmezse müşteriye ulaşan hatalı parça geri çağırma ve itibar kaybı demektir. Kararınızda sapmanın güvenlik açısından kritik bir parça olup olmadığını, mevcut sipariş baskısını ve bütçenizin yeniden işleme maliyetini karşılayıp karşılayamayacağını göz önünde bulundurun.",
+        aiVariants: [
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Tam kontrol ve yeniden üretim maliyetli. Yine de güvenlik kritik bir parçada riskli sevkiyat çok daha pahalıya patlayabilir." },
+          { check: s => s.sr < 80, text: "Sipariş karşılama düşük (<%80): Teslimat baskısı yüksek ama hatalı sevkiyat müşteriyi tamamen kaybettirebilir." },
+          { check: s => s.risk >= 40, text: "Risk yüksek (≥%40): Hatalı parti sevkiyatı riski daha da büyütür. Kontrollü yaklaşım şart." },
+          { check: s => s.oee >= 85, text: "OEE yüksek (≥%85): Hat verimli çalışıyor, yeniden işleme kapasitesi için alan var." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Tüm partiyi durdur, yeniden işle/hurdaya ayır (kalite öncelikli)",
+            desc: "Sevkiyatı durdur, tüm partiyi tam kontrolden geçir, hatalıları ayır ve gerekirse yeniden üret.",
+            effects: { budget: -55000, oee: -2, stock: -60, sr: -6, risk: -10 },
+            tag: "Kalite",
+            feedback: "Tüm partiyi kontrol etmeniz kalite güvencesini en üst düzeye taşıdı ve müşteriye hatasız parça gitti. Bunun bedeli yeniden işleme maliyeti ve teslimat gecikmesi oldu. Kalite kültürü açısından güçlü bir mesaj verdiniz."
+          },
+          {
+            key: "B",
+            title: "Örnekleme ile kontrollü sevkiyat (dengeli)",
+            desc: "Riskli bölümü ayırıp kalanını örnekleme kontrolüyle sevk et, kök neden analizini paralel yürüt.",
+            effects: { budget: -20000, oee: -1, stock: -25, sr: -2, risk: -3 },
+            tag: "Dengeli",
+            feedback: "Riskli bölümü ayırıp kalanını kontrollü sevk etmeniz hem kaliteyi hem teslimatı makul düzeyde korudu. Kök neden analizi sürecin tekrarını önleyebilir. Dengeli ve profesyonel bir yaklaşım."
+          },
+          {
+            key: "C",
+            title: "Sevkiyata devam et (hız ve maliyet öncelikli)",
+            desc: "Sapmanın sınır içinde kabul edilebilir olduğunu varsayıp parti sevkiyatını sürdür.",
+            effects: { budget: 0, oee: 0, stock: 0, sr: 1, risk: 14 },
+            tag: "Risk",
+            feedback: "Sevkiyat zamanında yapıldı ve maliyet düşük kaldı, ancak hatalı parça müşteriye ulaşma riski taşıyorsunuz. Geri çağırma veya müşteri şikâyeti halinde itibar ve finansal kayıp çok daha büyük olabilir."
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: "Montaj Hattında Darboğaz",
+        desc: "Montaj hattının belirli bir istasyonu, diğer istasyonların hızını yakalayamıyor. Önündeki yarı mamul birikiyor, arkasındaki istasyonlar boşta bekliyor.",
+        event: "Hat denge analizi, manuel sıkma ve kontrol işlemi yapılan istasyonun çevrim süresinin diğerlerinden belirgin biçimde uzun olduğunu gösterdi. Bu istasyon tüm hattın çıktısını sınırlıyor. Vardiya şefi, hattın toplam verimliliğinin düştüğünü bildirdi.",
+        aiMain: "Darboğaz tüm hattın hızını belirler. Gerçek çözüm kök nedene, yani o istasyonun kapasitesine odaklanmak. Karar verirken bütçenizin yatırım için yeterli olup olmadığını ve sorunun kalıcı mı geçici mi olduğunu değerlendirin.",
+        aiVariants: [
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Ekipman yatırımı şu an zor olabilir. Yeniden dengeleme düşük maliyetli bir başlangıç sağlar." },
+          { check: s => s.oee < 75, text: "OEE düşük (<%75): Verimlilik zaten geride. Kalıcı çözüm olan yatırım uzun vadede en çok katkıyı sağlayabilir." },
+          { check: s => s.risk >= 35, text: "İş gücü / operasyonel baskı yüksek (Risk ≥%35): Operatör eklemek zor olabilir, otomasyon daha mantıklı hale gelir." },
+          { check: s => s.sr < 80, text: "Sipariş karşılama düşük (<%80): Kısa vadede hızlı çıktı artışı gerekiyor, ancak mesai kalıcı çözüm değil." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Yeni yarı otomatik ekipman yatırımı (teknoloji yatırımı)",
+            desc: "Darboğaz istasyonuna yarı otomatik montaj ekipmanı alarak çevrim süresini kalıcı olarak kısalt.",
+            effects: { budget: -95000, oee: 7, stock: 0, sr: 3, risk: -4 },
+            tag: "Kalite",
+            feedback: "Ekipman yatırımı darboğazı kalıcı olarak hafifletti ve hat verimliliği belirgin biçimde arttı. Ancak yatırım maliyeti bütçenizi sıkıştırdı. Uzun vadede geri dönüşü güçlü bir karar."
+          },
+          {
+            key: "B",
+            title: "İş yükünü yeniden dengele ve operatör ekle (esnek çözüm)",
+            desc: "İşlemleri istasyonlar arasında yeniden dağıt, gerekirse ek operatör görevlendir.",
+            effects: { budget: -35000, oee: 3, stock: 0, sr: 1, risk: 2 },
+            tag: "Dengeli",
+            feedback: "İş yükünü yeniden dengelemek makul maliyetle verimliliği iyileştirdi. Ancak çözüm tam kalıcı değil ve operatör yükü artabilir. Bir sonraki talep artışında sorun yeniden gündeme gelebilir."
+          },
+          {
+            key: "C",
+            title: "Mevcut şekilde devam, mesai ile telafi et (düşük yatırım)",
+            desc: "Hat yapısına dokunmadan fazla mesaiyle çıktıyı telafi etmeye çalış.",
+            effects: { budget: -20000, oee: -2, stock: 0, sr: 2, risk: 7 },
+            tag: "Maliyet",
+            feedback: "Mesai ile çıktıyı bir süre telafi ettiniz ve yatırım yapmadınız. Fakat kök neden çözülmedi, işçilik maliyeti ve yorgunluk kaynaklı risk arttı. Bu çözüm sürdürülebilir değil."
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: "Tedarikçi Teslimat Gecikmesi",
+        desc: "Kritik bir alt bileşenin tedarikçisi, lojistik sorunlar nedeniyle teslimatı belirsiz bir süre geciktirdiğini bildirdi.",
+        event: "Tedarikçi, sevkiyatın gümrükte ve nakliye sorunlarında takıldığını açıkladı. Eldeki bileşen stoğu kısa süre yetecek. Alternatif tedarikçilerin hem fiyatı hem kalite geçmişi farklı.",
+        aiMain: "Tek tedarikçiye bağımlılık tedarik zinciri riskinin en bilinen kaynağıdır. Karar verirken stok yeterliliğinizi, alternatif tedarikçinin güvenilirliğini ve bütçenizin ek maliyeti taşıma kapasitesini göz önünde bulundurun.",
+        aiVariants: [
+          { check: s => s.stock >= 600, text: "Stok yüksek (≥600 birim): Eldeki stok bir süre tampon sağlıyor. Mevcut tedarikçiyle sabırlı yaklaşmak mümkün olabilir." },
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Alternatif tedarikçi pahalı olabilir. Üretim sırasını yeniden düzenlemek daha düşük maliyetli." },
+          { check: s => s.risk >= 40, text: "Risk yüksek (≥%40): Belirsizlik riski büyütüyor. Tedarik çeşitliliği uzun vadede riski azaltabilir." },
+          { check: s => s.sr < 80, text: "Sipariş karşılama düşük (<%80): Gecikmeyi kaldıracak alan yok, hızlı tedarik öne çıkıyor." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Alternatif tedarikçiden acil alım (hızlı çözüm)",
+            desc: "Daha pahalı bir alternatif tedarikçiden bileşeni acil temin et.",
+            effects: { budget: -60000, oee: 0, stock: 60, sr: 0, risk: -2 },
+            tag: "Dengeli",
+            feedback: "Alternatif tedarikçi üretimin aksamasını önledi ve teslimatlar korundu. Ancak daha yüksek birim maliyet bütçeyi baskıladı. Tek kaynağa bağımlılığı azaltan bir adım attınız."
+          },
+          {
+            key: "B",
+            title: "Mevcut tedarikçiyle yakın takip ve üretim planını yeniden sırala",
+            desc: "Tedarikçiyle yakın iletişimde kal, gelen bileşene bağımlı olmayan işleri öne alarak üretim sırasını yeniden düzenle.",
+            effects: { budget: -8000, oee: -2, stock: -40, sr: -4, risk: 4 },
+            tag: "Maliyet",
+            feedback: "Mevcut tedarikçiyle ilişkiyi koruyarak maliyet artışından kaçındınız. Ancak gecikmenin uzaması halinde üretim planı zorlanabilir. Bu yaklaşım belirsizliği yönetmeyi gerektiriyor."
+          },
+          {
+            key: "C",
+            title: "Bileşeni kendi bünyende üretmeyi dene (bağımsızlık)",
+            desc: "Kritik bileşeni kısmen kendi atölyende üreterek tedarikçi bağımlılığını azaltmayı dene.",
+            effects: { budget: -45000, oee: -3, stock: 30, sr: -3, risk: 8 },
+            tag: "Risk",
+            feedback: "Kendi üretiminiz bağımsızlık kazandırdı ama kalite ve kapasite konusunda ek yük ve risk getirdi. Bu bileşen için gerekli uzmanlık ve ekipman yeterli değilse sürdürülebilirlik sorun olabilir."
+          }
+        ]
+      },
+      {
+        id: 7,
+        title: "İş Gücü Eksikliği",
+        desc: "Grip salgını ve bir grup deneyimli operatörün başka bir fabrikaya geçmesi nedeniyle vardiyalarda ciddi personel eksikliği oluştu.",
+        event: "İnsan kaynakları, bazı vardiyalarda kritik pozisyonların boş kaldığını bildirdi. Kalan çalışanlar yoğun mesai yapıyor, moral düşük. Yeni işçi bulmak ve eğitmek zaman alıyor.",
+        aiMain: "İş gücü eksikliği kaliteyi, güvenliği ve verimliliği doğrudan etkiler. Kararınızda eğitim süresi, mevcut kadronun yorgunluk riski ve bütçenizin ek personel maliyetini karşılama kapasitesini değerlendirin.",
+        aiVariants: [
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Geçici personel ve primler maliyetli. Kapasiteyi düşürmek nakit açısından güvenli olabilir." },
+          { check: s => s.risk >= 40, text: "Risk yüksek (≥%40): Yorgun ve eğitimsiz personel iş kazası ve hata riskini artırabilir." },
+          { check: s => s.oee < 75, text: "OEE düşük (<%75): Deneyimsiz geçici personel verimliliği daha da düşürebilir." },
+          { check: s => s.sr >= 90, text: "Sipariş karşılama yüksek (≥%90): Üretimi düşürmek hâlihazırda iyi olan teslimat performansını zedeleyebilir." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Geçici (taşeron) personel al (hızlı çözüm)",
+            desc: "Ajans aracılığıyla geçici operatör temin edip boşlukları hemen doldur.",
+            effects: { budget: -45000, oee: -3, stock: 0, sr: 0, risk: 7 },
+            tag: "Risk",
+            feedback: "Geçici personel boşlukları hızla doldurdu ve üretim sürdü. Ancak eğitimsizlik kalite ve iş güvenliği riskini artırdı, maliyet de yükseldi. Deneyimli kadronun yerini tam tutmadı."
+          },
+          {
+            key: "B",
+            title: "Mevcut çalışanlara prim ve esnek vardiya sun (çalışan odaklı)",
+            desc: "Mesai primi ve esnek vardiya düzeniyle mevcut ekibi motive ederek eksikliği kapat.",
+            effects: { budget: -40000, oee: 1, stock: 0, sr: 0, risk: -2 },
+            tag: "Kalite",
+            feedback: "Prim ve esnek vardiya çalışan bağlılığını güçlendirdi ve deneyimli ekibi korudunuz. Ancak ek maliyet oluştu ve yorgunluk riski tamamen ortadan kalkmadı. Uzun vadede iyi bir yatırım."
+          },
+          {
+            key: "C",
+            title: "Üretimi eldeki kadro kapasitesine göre düşür (kapasite uyumu)",
+            desc: "Mevcut iş gücüne uygun şekilde üretim hedeflerini küçült.",
+            effects: { budget: 0, oee: -1, stock: -50, sr: -8, risk: -3 },
+            tag: "Maliyet",
+            feedback: "Üretimi düşürmek riskleri ve maliyeti kontrol altında tuttu, ancak sipariş karşılama oranınız geriledi. Müşteri beklentileri karşılanmadığında uzun vadeli kayıp yaşanabilir."
+          }
+        ]
+      },
+      {
+        id: 8,
+        title: "Enerji Maliyetlerinde Artış",
+        desc: "Elektrik ve doğalgaz tarifelerindeki ani artış, fabrikanın birim üretim maliyetini belirgin şekilde yükseltti.",
+        event: "Finans ekibi, enerji faturasının üretim maliyetleri içindeki payının hızla büyüdüğünü bildirdi. Özellikle ısıl işlem fırınları ve CNC tezgâhları enerji yoğun çalışıyor. Yönetim, bu artışın kalıcı olup olmayacağından emin değil.",
+        aiMain: "Enerji maliyetleri marjı doğrudan aşındırır. Kararınızda artışın geçici mi kalıcı mı olduğunu, bütçenizin yatırıma izin verip vermediğini ve müşterilerin fiyat artışına tepkisini düşünün.",
+        aiVariants: [
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Yatırım şu an zor. Vardiya kaydırma düşük maliyetli ve hızlı fayda sağlar." },
+          { check: s => s.sr < 80, text: "Sipariş karşılama düşük (<%80): Fiyat artışı müşteri kaybını hızlandırabilir, dikkatli olun." },
+          { check: s => s.risk >= 40, text: "Risk yüksek (≥%40): Vardiya düzeni değişikliği iş gücü ve planlama riskini artırabilir." },
+          { check: s => s.budget >= 350000, text: "Bütçe yüksek (≥350.000 TL): Verimlilik yatırımı için uygun bir zaman, uzun vadede maliyet avantajı sağlar." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Enerji verimliliği yatırımı (uzun vadeli)",
+            desc: "Verimli motorlar, ısı geri kazanımı ve enerji izleme sistemi kurarak tüketimi kalıcı olarak azalt.",
+            effects: { budget: -55000, oee: 3, stock: 0, sr: 0, risk: -2 },
+            tag: "Kalite",
+            feedback: "Verimlilik yatırımı enerji tüketimini kalıcı olarak azaltma yolunda önemli bir adım oldu. Kısa vadede nakit çıkışı bütçeyi zorladı, fakat uzun vadeli maliyet avantajı güçlü."
+          },
+          {
+            key: "B",
+            title: "Üretimi düşük tarifeli saatlere kaydır (operasyonel esneklik)",
+            desc: "Enerji yoğun işleri gece ve düşük tarifeli saatlere taşıyarak maliyeti düşür.",
+            effects: { budget: -20000, oee: -1, stock: 0, sr: -1, risk: 3 },
+            tag: "Dengeli",
+            feedback: "Vardiya kaydırma maliyeti düşük tutarak hızlı tasarruf sağladı. Ancak gece çalışma iş gücü planlamasını ve çalışan memnuniyetini zorlayabilir. Etkisi sınırlı kalabilir."
+          },
+          {
+            key: "C",
+            title: "Maliyeti müşteriye fiyat artışı olarak yansıt (fiyatlama)",
+            desc: "Fiyat artışı yaparak enerji maliyetini müşterilere yansıt.",
+            effects: { budget: -5000, oee: 0, stock: 0, sr: -7, risk: 2 },
+            tag: "Maliyet",
+            feedback: "Fiyat artışı maliyet baskısını hızla hafifletti, fakat müşterilerden olumsuz tepki ve sipariş kaybı riski doğdu. Rekabetçi pazarda bu yaklaşım dikkatli yönetilmeli."
+          }
+        ]
+      },
+      {
+        id: 9,
+        title: "Planlı Bakım İhtiyacı",
+        desc: "Önleyici bakım takvimi, birçok kritik makinenin bakım zamanının geldiğini gösteriyor. Ancak üretim baskısı nedeniyle bakım sürekli erteleniyordu.",
+        event: "Bakım şefi, kritik tezgâhların bakım periyodunun aşıldığını ve ertelemelerin arıza olasılığını yükselttiğini bildirdi. Üretim müdürü ise sipariş yoğunluğu nedeniyle hattın durdurulmasına karşı çıkıyor.",
+        aiMain: "Ertelenen bakım, ileride plansız ve çok daha pahalı arızalara dönüşebilir. Karar verirken mevcut sipariş yoğunluğunu, makinelerin arıza geçmişini ve kısa vadeli üretim kaybının uzun vadeli kazançla dengelenip dengelenmediğini değerlendirin.",
+        aiVariants: [
+          { check: s => s.sr < 80, text: "Sipariş karşılama düşük (<%80): Duruş teslimatları daha da zorlar. Kısmi bakım iyi bir uzlaşma olabilir." },
+          { check: s => s.risk >= 40, text: "Risk yüksek (≥%40): Bakım ertelemek riski daha da büyütür, bakım öncelik kazanır." },
+          { check: s => s.oee < 75, text: "OEE düşük (<%75): Düşük verim çoğu zaman bakım eksikliğiyle ilgilidir. Bakım doğrudan fayda sağlar." },
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Kapsamlı bakım maliyetli, kısmi bakım daha uygulanabilir." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Tam planlı bakım (önleyici yaklaşım)",
+            desc: "Tüm kritik makineleri planlı bir duruşta kapsamlı bakıma al.",
+            effects: { budget: -50000, oee: 6, stock: -40, sr: -5, risk: -12 },
+            tag: "Kalite",
+            feedback: "Kapsamlı bakım arıza riskini belirgin şekilde düşürdü ve hat verimliliği güçlendi. Duruş süresince üretim ve teslimat geriledi, fakat uzun vadede daha istikrarlı bir fabrika kurdunuz."
+          },
+          {
+            key: "B",
+            title: "Kritik makinelere kısmi bakım (dengeli)",
+            desc: "Yalnızca en kritik ve riskli makineleri bakıma al, diğerlerini sonraya bırak.",
+            effects: { budget: -25000, oee: 3, stock: -15, sr: -2, risk: -5 },
+            tag: "Dengeli",
+            feedback: "Kritik makinelere odaklanmanız riski makul maliyetle azalttı. Bakım yapılmayan ekipmanda hâlâ arıza ihtimali var. Dengeli ama tam güvence vermeyen bir karar."
+          },
+          {
+            key: "C",
+            title: "Bakımı tekrar ertele (üretim öncelikli)",
+            desc: "Sipariş baskısı nedeniyle bakımı ertelemeye devam et.",
+            effects: { budget: 0, oee: -3, stock: 0, sr: 1, risk: 9 },
+            tag: "Risk",
+            feedback: "Üretimi aksatmadınız ve maliyet ertelendi, ancak arıza riski ve ekipman yıpranması arttı. Bu kararın bedeli plansız bir duruş olarak çok daha ağır gelebilir."
+          }
+        ]
+      },
+      {
+        id: 10,
+        title: "Büyük Müşteri Siparişinin İptal Edilmesi",
+        desc: "Fabrikanın en büyük müşterilerinden biri, yaklaşan dönem için verdiği büyük siparişi son anda iptal etti.",
+        event: "Müşteri, kendi pazarındaki talep düşüşü nedeniyle siparişi iptal ettiğini bildirdi. Bu sipariş için hammadde alınmış ve üretim hazırlıkları başlamıştı. Hat boşa çıkacak, yeni stok fazlası oluşma riski var.",
+        aiMain: "Sipariş iptali nakit akışını ve kapasite kullanımını doğrudan etkiler. Karar verirken eldeki hammadde stokunu, bütçenizin dayanıklılığını ve müşterinin yeniden sipariş verme ihtimalini göz önünde bulundurun.",
+        aiVariants: [
+          { check: s => s.stock >= 600, text: "Stok yüksek (≥600 birim): Eldeki hammadde ve yarı mamul fazlası nakit bağlıyor. Yeni müşteri bulmak veya malzemeyi başka işte kullanmak öncelik kazanır." },
+          { check: s => s.budget < 250000, text: "Bütçe düşük (<250.000 TL): Nakit kritik. Müzakere ile kayıpların bir kısmını telafi etmek önem taşır." },
+          { check: s => s.risk >= 40, text: "Risk yüksek (≥%40): Savunmacı yaklaşım riski azaltabilir, ancak fırsatları da kaçırabilir." },
+          { check: s => s.sr >= 90, text: "Sipariş karşılama yüksek (≥%90): Güçlü teslimat performansınız yeni müşteri çekmek için avantaj sağlar." }
+        ],
+        options: [
+          {
+            key: "A",
+            title: "Yeni müşteri ve pazar arayışı (büyüme odaklı)",
+            desc: "Satış ekibini harekete geçirip indirimli fiyatlarla yeni müşteriler ve alternatif pazarlar ara.",
+            effects: { budget: -35000, oee: 2, stock: -100, sr: 1, risk: 6 },
+            tag: "Risk",
+            feedback: "Yeni pazar arayışı kapasitenizi değerlendirme fırsatı yarattı. Ancak indirimli fiyatlar marjı düşürdü ve sonuçlar belirsiz. Başarılı olursanız müşteri portföyünüz çeşitlenir."
+          },
+          {
+            key: "B",
+            title: "İptal şartlarını müzakere et ve maliyeti paylaş (hukuki/ticari çözüm)",
+            desc: "Sözleşme şartları üzerinden müşteriyle müzakere ederek hazırlık maliyetlerinin bir kısmını tazmin et.",
+            effects: { budget: 40000, oee: -3, stock: 80, sr: -2, risk: 1 },
+            tag: "Dengeli",
+            feedback: "Müzakere ile kayıpların bir kısmını telafi ettiniz ve müşteri ilişkisini tamamen koparmadınız. Ancak tazminat tam karşılamayabilir ve hat boşluğu devam edebilir. Profesyonel bir yaklaşım."
+          },
+          {
+            key: "C",
+            title: "Üretimi yavaşlat, maliyetleri kıs (savunmacı yaklaşım)",
+            desc: "Üretimi azalt, harcamaları kıs ve durumun düzelmesini bekle.",
+            effects: { budget: -12000, oee: -5, stock: 100, sr: -4, risk: -2 },
+            tag: "Maliyet",
+            feedback: "Harcamaları kısmak nakdi korudu ama gelir kaybı ve atıl kapasite devam ediyor. Çözümü beklemek, rakiplerin bu müşteri ve pazarları kapmasına yol açabilir."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 2. OYUN DURUMU (STATE) VE GRAFİK REFERANSLARI
+    // =========================================================
+    let state = {};
+    let timerInterval = null;
+    let timeLeft = 30;
+    let turnAnswered = false;
+    let budgetChartInstance = null;
+    let kpiChartInstance = null;
+    let radarChartInstance = null;
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function formatTL(num) {
+      return Math.round(num).toLocaleString('tr-TR') + ' TL';
+    }
+
+    function initState() {
+      state = {
+        turnIndex: 0, // 0..9
+        budget: 500000,
+        oee: 80,
+        stock: 500,
+        sr: 90,
+        risk: 20,
+        history: {
+          labels: ['Başlangıç'],
+          budget: [500000],
+          oee: [80],
+          sr: [90],
+          risk: [20]
+        },
+        tags: [], // 'Maliyet', 'Kalite', 'Risk', 'Dengeli'
+        isBankrupt: false,
+        bankruptReason: ""
+      };
+    }
+
+    // =========================================================
+    // 3. OYUN AKIŞ FONKSİYONLARI
+    // =========================================================
+    function startGame() {
+      initState();
+      document.getElementById('intro-screen').classList.add('hidden');
+      document.getElementById('end-screen').style.display = 'none';
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('game-header-controls').classList.remove('hidden');
+
+      initCharts();
+      updateKPIUI(null);
+      loadTurn();
+    }
+
+    function resetGame() {
+      clearInterval(timerInterval);
+      startGame();
+    }
+
+    function loadTurn() {
+      turnAnswered = false;
+      const crisis = CRISES[state.turnIndex];
+
+      document.getElementById('turn-indicator').textContent = `Tur: ${state.turnIndex + 1} / 10`;
+      document.getElementById('crisis-badge').textContent = `KRİZ ${crisis.id} / 10`;
+      document.getElementById('crisis-title').textContent = crisis.title;
+      document.getElementById('crisis-desc').textContent = crisis.desc;
+      document.getElementById('crisis-event').textContent = crisis.event;
+
+      // AI Kutusu sıfırla
+      const aiBox = document.getElementById('ai-box');
+      aiBox.classList.remove('visible');
+      document.getElementById('ai-main-text').textContent = crisis.aiMain;
+
+      // Koşulu sağlayan ilk varyantı bul (Parastoo AI Eşikleri tablosu kuralı)
+      const matchedVariant = crisis.aiVariants.find(v => v.check(state));
+      const variantEl = document.getElementById('ai-variant-text');
+      if (matchedVariant) {
+        variantEl.textContent = "📌 Mevcut KPI Uyarısı: " + matchedVariant.text;
+        variantEl.style.display = "block";
+      } else {
+        variantEl.style.display = "none";
+      }
+
+      // Yönetim Kurulu Monitörü sıfırla
+      document.getElementById('decision-tag-display').textContent = "Karar bekleniyor...";
+      document.getElementById('board-feedback').textContent =
+        "Krizi inceleyin ve yukarıdaki seçeneklerden birini belirleyin. İsterseniz karar öncesi AI Karar Destek Önerisi alabilirsiniz.";
+      document.getElementById('turn-summary-box').classList.add('hidden');
+      document.getElementById('btn-next-turn').classList.remove('visible');
+
+      // Seçenekleri oluştur
+      const container = document.getElementById('options-container');
+      container.innerHTML = "";
+      crisis.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.id = `opt-btn-${idx}`;
+        btn.onclick = () => selectOption(idx, false);
+        btn.innerHTML = `
+          <div class="option-letter">${opt.key}</div>
+          <div class="option-content">
+            <h4>${opt.title}</h4>
+            <p>${opt.desc}</p>
+          </div>
+        `;
+        container.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function toggleAiAdvice() {
+      const aiBox = document.getElementById('ai-box');
+      aiBox.classList.toggle('visible');
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 30;
+      const timerVal = document.getElementById('timer-val');
+      const timerBox = document.getElementById('timer-box');
+      timerVal.textContent = timeLeft;
+      timerBox.classList.remove('urgent');
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerVal.textContent = timeLeft;
+        if (timeLeft <= 10) {
+          timerBox.classList.add('urgent');
+        }
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          // Süre dolarsa en son seçenek (C - genelde en pasif/riskli) otomatik uygulanır
+          selectOption(2, true);
+        }
+      }, 1000);
+    }
+
+    // =========================================================
+    // 4. PARASTOO'NUN TUR İŞLEME SIRASI VE MATEMATİK MODELİ
+    // =========================================================
+    function selectOption(optionIdx, isTimeout) {
+      if (turnAnswered) return;
+      turnAnswered = true;
+      clearInterval(timerInterval);
+      document.getElementById('timer-box').classList.remove('urgent');
+
+      const crisis = CRISES[state.turnIndex];
+      const chosen = crisis.options[optionIdx];
+
+      // Butonları kilitle ve seçileni vurgula
+      crisis.options.forEach((_, idx) => {
+        const b = document.getElementById(`opt-btn-${idx}`);
+        b.disabled = true;
+        if (idx === optionIdx) b.classList.add('selected');
+      });
+
+      const prevBudget = state.budget;
+
+      // Sıra 1: Seçilen seçeneğin 5 KPI etkisini uygula
+      state.budget += chosen.effects.budget;
+      state.oee += chosen.effects.oee;
+      state.stock += chosen.effects.stock;
+      state.sr += chosen.effects.sr;
+      state.risk += chosen.effects.risk;
+
+      // Sıra 2: Değerleri alt/üst sınırlara kırp (Parastoo Parametreler tablosu)
+      state.oee = clamp(state.oee, 30, 95);
+      state.stock = clamp(state.stock, 0, 1500);
+      state.sr = clamp(state.sr, 0, 100);
+      state.risk = clamp(state.risk, 5, 100);
+
+      state.tags.push(chosen.tag);
+
+      // Sıra 3: İlk iflas kontrolü (bütçe < 0 veya risk > 95)
+      if (state.budget < 0 || state.risk > 95) {
+        state.isBankrupt = true;
+        state.bankruptReason = state.budget < 0
+          ? `Tur ${state.turnIndex + 1} kararının ardından fabrika bütçesi 0 TL'nin altına düştü (${formatTL(state.budget)}).`
+          : `Tur ${state.turnIndex + 1} kararının ardından operasyonel risk %95 sınırını aştı (%${state.risk}).`;
+        recordHistoryAndCharts();
+        updateKPIUI({
+          budget: state.budget - prevBudget,
+          oee: chosen.effects.oee,
+          stock: chosen.effects.stock,
+          sr: chosen.effects.sr,
+          risk: chosen.effects.risk
+        });
+        showBoardFeedback(chosen, isTimeout, 0, 0, true);
+        return;
+      }
+
+      // Sıra 4: Tur sonu gelir ve risk cezasını hesapla; bütçeyi güncelle
+      // Gelir = ROUND((45.000 × (OEE/80) × (SR/90) − 45.000) / 100) × 100
+      const rawRevenue = 45000 * (state.oee / 80) * (state.sr / 90) - 45000;
+      const turnRevenue = Math.round(rawRevenue / 100) * 100;
+
+      // Risk cezası = MAX(0, Risk − 50) × 2.000
+      const riskPenalty = Math.max(0, state.risk - 50) * 2000;
+
+      state.budget += (turnRevenue - riskPenalty);
+
+      // Sıra 5: İkinci iflas kontrolü
+      if (state.budget < 0 || state.risk > 95) {
+        state.isBankrupt = true;
+        state.bankruptReason = `Tur ${state.turnIndex + 1} sonunda operasyonel giderler ve risk cezaları sonrası bütçe tükendi (${formatTL(state.budget)}).`;
+      }
+
+      // Sıra 6: Grafikleri ve UI'ı güncelle
+      recordHistoryAndCharts();
+      updateKPIUI({
+        budget: state.budget - prevBudget,
+        oee: chosen.effects.oee,
+        stock: chosen.effects.stock,
+        sr: chosen.effects.sr,
+        risk: chosen.effects.risk
+      });
+      showBoardFeedback(chosen, isTimeout, turnRevenue, riskPenalty, state.isBankrupt);
+    }
+
+    function showBoardFeedback(chosen, isTimeout, turnRevenue, riskPenalty, isBankrupt) {
+      const timeoutNote = isTimeout ? "⏱️ Süre dolduğu için otomatik olarak C seçeneği uygulandı. " : "";
+      document.getElementById('decision-tag-display').textContent = `Seçilen Yaklaşım: ${chosen.key} (${chosen.tag} Odaklı)`;
+      document.getElementById('board-feedback').textContent = timeoutNote + chosen.feedback;
+
+      const summaryBox = document.getElementById('turn-summary-box');
+      summaryBox.classList.remove('hidden');
+      summaryBox.innerHTML = `
+        <span><strong>Karar Maliyeti/Geliri:</strong> ${chosen.effects.budget >= 0 ? '+' : ''}${formatTL(chosen.effects.budget)}</span>
+        <span>|</span>
+        <span><strong>Tur Sonu Operasyonel Net Gelir:</strong> ${turnRevenue >= 0 ? '+' : ''}${formatTL(turnRevenue)}</span>
+        <span>|</span>
+        <span><strong>Yüksek Risk Cezası (>50):</strong> -${formatTL(riskPenalty)}</span>
+      `;
+
+      const nextBtn = document.getElementById('btn-next-turn');
+      nextBtn.classList.add('visible');
+      if (isBankrupt) {
+        nextBtn.textContent = "⚠️ İflas Raporunu Görüntüle →";
+        nextBtn.style.background = "var(--danger)";
+        nextBtn.style.color = "#fff";
+      } else if (state.turnIndex === 9) {
+        nextBtn.textContent = "🏆 Yönetici Performans Karnesini Aç →";
+        nextBtn.style.background = "var(--success)";
+        nextBtn.style.color = "#0B1120";
+      } else {
+        nextBtn.textContent = "Sonraki Tura Geç →";
+        nextBtn.style.background = "var(--accent-cyan)";
+        nextBtn.style.color = "#0B1120";
+      }
+    }
+
+    function nextTurn() {
+      if (state.isBankrupt || state.turnIndex >= 9) {
+        showEndScreen();
+        return;
+      }
+      state.turnIndex++;
+      loadTurn();
+    }
+
+    // =========================================================
+    // 5. KPI KARTLARI VE CHART.JS GRAFİKLERİ
+    // =========================================================
+    function updateKPIUI(deltas) {
+      document.getElementById('val-budget').textContent = formatTL(state.budget);
+      document.getElementById('val-oee').textContent = `%${state.oee}`;
+      document.getElementById('val-stock').textContent = `${state.stock} birim`;
+      document.getElementById('val-sr').textContent = `%${state.sr}`;
+      document.getElementById('val-risk').textContent = `%${state.risk}`;
+
+      // Bar genişlikleri
+      document.getElementById('bar-budget').style.width = `${clamp((state.budget / 600000) * 100, 0, 100)}%`;
+      document.getElementById('bar-oee').style.width = `${state.oee}%`;
+      document.getElementById('bar-stock').style.width = `${clamp((state.stock / 1500) * 100, 0, 100)}%`;
+      document.getElementById('bar-sr').style.width = `${state.sr}%`;
+      document.getElementById('bar-risk').style.width = `${state.risk}%`;
+
+      // Tehlike vurguları
+      document.getElementById('card-budget').classList.toggle('danger-state', state.budget < 150000);
+      document.getElementById('card-risk').classList.toggle('danger-state', state.risk >= 70);
+      document.getElementById('card-stock').classList.toggle('warning-state', state.stock < 200);
+
+      // Değişim etiketleri (Deltas)
+      const deltaMap = [
+        { id: 'delta-budget', val: deltas ? deltas.budget : null, suffix: ' TL', invert: false },
+        { id: 'delta-oee', val: deltas ? deltas.oee : null, suffix: ' yp', invert: false },
+        { id: 'delta-stock', val: deltas ? deltas.stock : null, suffix: '', invert: false },
+        { id: 'delta-sr', val: deltas ? deltas.sr : null, suffix: ' yp', invert: false },
+        { id: 'delta-risk', val: deltas ? deltas.risk : null, suffix: ' yp', invert: true }
+      ];
+
+      deltaMap.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (item.val === null || item.val === 0) {
+          el.textContent = "";
+          el.className = "kpi-delta";
+          return;
+        }
+        const sign = item.val > 0 ? "+" : "";
+        const formatted = item.id === 'delta-budget' ? `${sign}${Math.round(item.val).toLocaleString('tr-TR')} TL` : `${sign}${item.val}${item.suffix}`;
+        el.textContent = formatted;
+        const isGood = item.invert ? item.val < 0 : item.val > 0;
+        el.className = `kpi-delta ${isGood ? 'delta-pos' : 'delta-neg'}`;
+      });
+    }
+
+    function initCharts() {
+      if (budgetChartInstance) budgetChartInstance.destroy();
+      if (kpiChartInstance) kpiChartInstance.destroy();
+
+      const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#CBD5E1', font: { size: 11 } } }
+        },
+        scales: {
+          x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.08)' } }
+        }
+      };
+
+      const ctxBudget = document.getElementById('budgetChart').getContext('2d');
+      budgetChartInstance = new Chart(ctxBudget, {
+        type: 'line',
+        data: {
+          labels: state.history.labels,
+          datasets: [{
+            label: 'Fabrika Bütçesi (TL)',
+            data: state.history.budget,
+            borderColor: '#06B6D4',
+            backgroundColor: 'rgba(6, 182, 212, 0.15)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: commonOptions
+      });
+
+      const ctxKpi = document.getElementById('kpiChart').getContext('2d');
+      kpiChartInstance = new Chart(ctxKpi, {
+        type: 'line',
+        data: {
+          labels: state.history.labels,
+          datasets: [
+            { label: 'OEE (%)', data: state.history.oee, borderColor: '#10B981', borderWidth: 2, tension: 0.3 },
+            { label: 'Sipariş Karşılama (%)', data: state.history.sr, borderColor: '#3B82F6', borderWidth: 2, tension: 0.3 },
+            { label: 'Operasyonel Risk (%)', data: state.history.risk, borderColor: '#F97316', borderWidth: 2, tension: 0.3 }
+          ]
+        },
+        options: {
+          ...commonOptions,
+          scales: {
+            ...commonOptions.scales,
+            y: { min: 0, max: 100, ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+          }
+        }
+      });
+    }
+
+    function recordHistoryAndCharts() {
+      state.history.labels.push(`Tur ${state.turnIndex + 1}`);
+      state.history.budget.push(state.budget);
+      state.history.oee.push(state.oee);
+      state.history.sr.push(state.sr);
+      state.history.risk.push(state.risk);
+
+      budgetChartInstance.update();
+      kpiChartInstance.update();
+    }
+
+    // =========================================================
+    // 6. YÖNETİCİ KARNESİ VE RADAR GRAFİĞİ (PARASTOO FORMÜLLERİ)
+    // =========================================================
+    function showEndScreen() {
+      clearInterval(timerInterval);
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('game-header-controls').classList.add('hidden');
+      const endScreen = document.getElementById('end-screen');
+      endScreen.style.display = 'block';
+
+      const banner = document.getElementById('end-banner');
+      const titleEl = document.getElementById('end-title');
+      const subEl = document.getElementById('end-subtitle');
+      const profileBadge = document.getElementById('manager-profile-badge');
+
+      // 5 Radar Ekseni (Parastoo Yönetici Karnesi sekmesi formülleri)
+      const finansSkor = clamp(state.budget / 4000, 0, 100);
+      const verimlilikSkor = clamp(((state.oee - 50) / 45) * 100, 0, 100);
+      const stokSkor = clamp(100 - Math.max(0, Math.abs(state.stock - 500) - 200) / 4, 0, 100);
+      const musteriSkor = state.sr;
+      const riskYonSkor = 100 - state.risk;
+
+      const genelSkor = ((finansSkor + verimlilikSkor + stokSkor + musteriSkor + riskYonSkor) / 5).toFixed(1);
+
+      // Etiket oranları
+      const N = state.tags.length || 1;
+      const countM = state.tags.filter(t => t === 'Maliyet').length;
+      const countK = state.tags.filter(t => t === 'Kalite').length;
+      const countR = state.tags.filter(t => t === 'Risk').length;
+      const countD = state.tags.filter(t => t === 'Dengeli').length;
+
+      const pM = countM / N;
+      const pK = countK / N;
+      const pR = countR / N;
+      const pD = countD / N;
+
+      const axes = [finansSkor, verimlilikSkor, stokSkor, musteriSkor, riskYonSkor];
+      const maxEksen = Math.max(...axes);
+      const minEksen = Math.min(...axes);
+
+      // Profil Puanlaması (%70 karar geçmişi, %30 KPI sonucu)
+      const scores = [
+        { name: "Maliyet Odaklı Yönetici", val: 0.7 * pM + 0.3 * (finansSkor / 100) },
+        { name: "Kalite Odaklı Yönetici", val: 0.7 * pK + 0.3 * ((verimlilikSkor + riskYonSkor) / 200) },
+        { name: "Risk Alan Yönetici", val: 0.7 * pR + 0.3 * (state.risk / 100) },
+        { name: "Dengeli Yönetici", val: 0.7 * pD + 0.3 * (1 - (maxEksen - minEksen) / 100) }
+      ];
+
+      scores.sort((a, b) => b.val - a.val);
+      const winnerProfile = (scores.length > 1 && Math.abs(scores[0].val - scores[1].val) < 0.0001)
+        ? "Dengeli Yönetici"
+        : scores[0].name;
+
+      if (state.isBankrupt) {
+        banner.className = "end-banner bankrupt";
+        titleEl.textContent = "⚠️ FABRİKA İFLAS ETTİ (ERKEN BİTİŞ)";
+        subEl.textContent = state.bankruptReason;
+        profileBadge.textContent = `Eğilim: ${winnerProfile} (10 Tur Tamamlanamadı)`;
+      } else {
+        banner.className = "end-banner success";
+        titleEl.textContent = "🏆 10 KRİZ TURU BAŞARIYLA TAMAMLANDI";
+        subEl.textContent = "Otomotiv yan sanayi fabrikanızı 10 zorlu kriz boyunca ayakta tutmayı başardınız.";
+        profileBadge.textContent = `Yönetici Profili: ${winnerProfile}`;
+      }
+
+      document.getElementById('final-overall-score').textContent = `${genelSkor} / 100`;
+      document.getElementById('final-budget-info').textContent = `${formatTL(state.budget)} (Skor: ${finansSkor.toFixed(0)})`;
+      document.getElementById('final-oee-info').textContent = `%${state.oee} (Skor: ${verimlilikSkor.toFixed(0)})`;
+      document.getElementById('final-stock-sr-info').textContent = `${state.stock} br / %${state.sr}`;
+      document.getElementById('final-risk-info').textContent = `%${state.risk} (Yönetim Skoru: ${riskYonSkor.toFixed(0)})`;
+      document.getElementById('final-tags-info').textContent = `${countM}M / ${countK}K / ${countR}R / ${countD}D`;
+
+      // Dinamik değerlendirme yorumu
+      let comment = `10 tur boyunca verdiğiniz kararların %${Math.round(pM*100)}'i Maliyet, %${Math.round(pK*100)}'i Kalite, %${Math.round(pR*100)}'i Risk ve %${Math.round(pD*100)}'i Dengeli yaklaşımı yansıttı. `;
+      if (state.isBankrupt) {
+        comment += "Kısa vadeli baskılar altında nakit rezervi veya operasyonel risk sınırları aşıldığı için süreç erken sonlandı.";
+      } else if (genelSkor >= 75) {
+        comment += "Finansal sürdürülebilirlik, üretim verimliliği ve müşteri teslimat dengesini üst düzeyde koruyarak örnek bir Endüstri 4.0 yöneticiliği sergilediniz.";
+      } else {
+        comment += "Fabrikayı ayakta tutmayı başardınız ancak bazı göstergelerdeki dalgalanmalar uzun vadeli kârlılık ve istikrar üzerinde baskı oluşturdu.";
+      }
+      document.getElementById('final-analysis-text').textContent = comment;
+
+      // Radar Grafiği
+      if (radarChartInstance) radarChartInstance.destroy();
+      const ctxRadar = document.getElementById('radarChart').getContext('2d');
+      radarChartInstance = new Chart(ctxRadar, {
+        type: 'radar',
+        data: {
+          labels: ['Finansal Sağlık', 'Hat Verimliliği (OEE)', 'Stok Yönetimi', 'Müşteri Hizmeti (SR)', 'Risk Yönetimi'],
+          datasets: [{
+            label: 'Yönetici Performans Profili',
+            data: [finansSkor, verimlilikSkor, stokSkor, musteriSkor, riskYonSkor],
+            backgroundColor: 'rgba(6, 182, 212, 0.25)',
+            borderColor: '#06B6D4',
+            pointBackgroundColor: '#F97316',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { display: false },
+              grid: { color: 'rgba(255, 255, 255, 0.1)' },
+              angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+              pointLabels: { color: '#F1F5F9', font: { size: 11, weight: '600' } }
+            }
+          },
+          plugins: {
+            legend: { labels: { color: '#CBD5E1' } }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
