@@ -692,7 +692,7 @@
       </div>
       <div class="header-controls hidden" id="game-header-controls">
         <div class="turn-badge" id="turn-indicator">Tur: 1 / 10</div>
-        <div class="timer-box" id="timer-box">⏱️ <span id="timer-val">30</span> sn</div>
+        <div class="timer-box" id="timer-box">⏱️ <span id="timer-val">60</span> sn</div>
         <button class="btn-restart-top" onclick="resetGame()">↻ Yeniden Başlat</button>
       </div>
     </header>
@@ -711,8 +711,8 @@
           <p>Bütçe (500.000 TL), Simüle Edilmiş OEE (%80), Stok (500 birim), Sipariş Karşılama (%90) ve Risk (%20).</p>
         </div>
         <div class="rule-item">
-          <h4>⏱️ 30 Saniye Karar Süresi</h4>
-          <p>Her krizde A, B veya C seçeneklerinden birini seçmek için 30 saniyeniz var. Süre dolarsa en pasif şık uygulanır.</p>
+          <h4>⏱️ 60 Saniye Karar Süresi</h4>
+          <p>Her krizde A, B veya C seçeneklerinden birini seçmek için 60 saniyeniz var. Süre dolarsa en pasif şık uygulanır.</p>
         </div>
         <div class="rule-item">
           <h4>🤖 Kural Tabanlı Karar Desteği</h4>
@@ -1300,7 +1300,7 @@
     // =========================================================
     let state = {};
     let timerInterval = null;
-    let timeLeft = 30;
+    let timeLeft = 60;
     let turnAnswered = false;
     let budgetChartInstance = null;
     let kpiChartInstance = null;
@@ -1415,7 +1415,7 @@
 
     function startTimer() {
       clearInterval(timerInterval);
-      timeLeft = 30;
+      timeLeft = 60;
       const timerVal = document.getElementById('timer-val');
       const timerBox = document.getElementById('timer-box');
       timerVal.textContent = timeLeft;
